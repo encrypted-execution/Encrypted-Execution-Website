@@ -1,11 +1,23 @@
 # Encrypted-Execution-Website
-Website for Encrypted Execution
 
-## Accessing the GitHub Pages Website
+Website for Encrypted Execution: <https://encrypted-execution.com>
 
-You can access the GitHub Pages website for this project at the following URL:
-[Encrypted Execution Website](https://encrypted-execution.com)
+Encrypted Execution is the execution analogue of homomorphic encryption:
+homomorphic encryption acts on encrypted data; Encrypted Execution executes
+encrypted executables without decrypting them.
 
-## PDF Whitepaper
+## Contents
 
-The PDF whitepaper is available on the website. You can view it directly on the website or download it using the provided link.
+- `index.html` — home page: the idea, how it works, preprints, whitepaper.
+- `whitepaper.html` — the whitepaper (July 27, 2025) as a readable, printable
+  web edition with diagrams; web edition revised December 19, 2026.
+- `whitepaper.pdf` — the original July 27, 2025 PDF, unchanged.
+- `style.css` — shared styles for both pages.
+
+## Preprints
+
+- *Live-Patching as Moving-Target Defense* (Evasive Linux) —
+  [DOI 10.5281/zenodo.25402889](https://doi.org/10.5281/zenodo.25402889)
+- *Measuring Exploit-Gadget Entropy Under Binary Diversification* (EnVisen) —
+  [DOI 10.5281/zenodo.25428398](https://doi.org/10.5281/zenodo.25428398)
+- Encrypted Linux — preprint in preparation (no DOI yet).

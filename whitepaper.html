@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encrypted Execution — Whitepaper</title>
+<meta name="description" content="Encrypted Execution whitepaper: the execution analogue of homomorphic encryption. Homomorphic encryption acts on encrypted data; Encrypted Execution executes encrypted executables without decrypting them.">
+<link rel="stylesheet" href="style.css">
+<link rel="me" href="https://github.com/encrypted-execution">
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav" aria-label="Site">
+    <a class="brand" href="./">Encrypted Execution</a>
+    <a href="./#idea">The idea</a>
+    <a href="./#how">How it works</a>
+    <a href="./#preprints">Preprints</a>
+    <a href="whitepaper.html">Whitepaper</a>
+    <a href="https://github.com/encrypted-execution">GitHub</a>
+  </nav>
+</header>
+
+<article class="paper">
+  <h1>Encrypted Execution</h1>
+  <p class="byline">Archis Gore ·
+    <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a> ·
+    <a href="https://encrypted-execution.com">encrypted-execution.com</a></p>
+  <p class="byline">Whitepaper, July 27, 2025. Web edition revised December 19, 2026:
+  reflowed for reading and print, with diagrams; the argument and claims are the
+  original's. The original is preserved as
+  <a href="whitepaper.pdf" download>whitepaper.pdf</a>.</p>
+
+  <div class="note">
+    <p><strong>December 2026 update.</strong> Two preprints now report working
+    systems in this program:
+    <em>Live-Patching as Moving-Target Defense</em> (Evasive Linux),
+    <a href="https://doi.org/10.5281/zenodo.25402889">DOI 10.5281/zenodo.25402889</a>;
+    and <em>Measuring Exploit-Gadget Entropy Under Binary Diversification</em>
+    (EnVisen), <a href="https://doi.org/10.5281/zenodo.25428398">DOI 10.5281/zenodo.25428398</a>.
+    An Encrypted Linux preprint is in preparation. Code:
+    <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a>.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>In one line:</strong> Encrypted Execution is the execution analogue
+    of homomorphic encryption. Homomorphic encryption acts on encrypted
+    <em>data</em> without decrypting it; Encrypted Execution executes encrypted
+    <em>executables</em> without decrypting them.</p>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <strong>Contents</strong>
+    <ol>
+      <li><a href="#need">The need for decryption</a></li>
+      <li><a href="#overview">Encrypted Execution: an overview</a></li>
+      <li><a href="#paradigm">A paradigm shift</a></li>
+      <li><a href="#process">The encryption process</a></li>
+      <li><a href="#closure">Ensuring correctness in a closure</a></li>
+      <li><a href="#performance">Performance</a></li>
+      <li><a href="#security">Security with the rise of AI/ML</a></li>
+      <li><a href="#applications">Immediate applications and the future</a></li>
+      <li><a href="#prior-art">Patents, copyrights, and prior art</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="need">I. The need for decryption</h2>
+  <p>The fundamental problem with all encryption mechanisms is that any encrypted
+  data, especially executable code, must be decrypted to be useful. This paper
+  suggests eliminating the need for decryption altogether.</p>
+  <p>Digital signatures ensure the trustworthiness of executable code but have
+  limitations: (a) post-verification modifications are undetectable, and (b) even
+  the slightest breach in the chain of trust prevents any and all future updates.</p>
+  <p>Despite the most sophisticated Trusted Computing initiatives, code injection
+  attacks consistently rank at the top of the OWASP Top 10,<sup>1</sup> with most
+  of the top 10 vulnerabilities — such as Software and Data Integrity Failures —
+  being a synonym for code injection.</p>
+  <p>The fundamental need for decryption-before-execution is exploited through
+  three main vectors:</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Diagram: signed code is verified then executed; attackers hijack signing, hijack verification, or inject after verification.">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker></defs>
+      <rect x="10" y="70" width="140" height="54" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="80" y="93" text-anchor="middle" font-size="14" fill="#17202b">sign / encrypt</text>
+      <text x="80" y="112" text-anchor="middle" font-size="12" fill="#b3261e">① hijack signing</text>
+      <line x1="158" y1="97" x2="208" y2="97" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a1)"/>
+      <rect x="216" y="70" width="170" height="54" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="301" y="93" text-anchor="middle" font-size="14" fill="#17202b">verify / decrypt</text>
+      <text x="301" y="112" text-anchor="middle" font-size="12" fill="#b3261e">② hijack verification</text>
+      <line x1="394" y1="97" x2="444" y2="97" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a1)"/>
+      <rect x="452" y="70" width="140" height="54" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="522" y="93" text-anchor="middle" font-size="14" fill="#17202b">execute</text>
+      <text x="522" y="112" text-anchor="middle" font-size="12" fill="#5b6b7c">plaintext, trusted</text>
+      <rect x="452" y="150" width="240" height="40" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="572" y="175" text-anchor="middle" font-size="13" fill="#17202b">③ inject after verification</text>
+      <line x1="522" y1="150" x2="522" y2="132" stroke="#b3261e" stroke-width="2" marker-end="url(#a1)"/>
+      <text x="10" y="34" font-size="15" font-weight="700" fill="#17202b">Decryption-before-execution: three attack vectors</text>
+    </svg>
+    <figcaption>Every stage that turns protected code back into plain, trusted,
+    executable code is a stage an attacker can aim at.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li><strong>Hijacking encryption/signing (supply-chain attack).</strong> The
+    SolarWinds attack on the US Government is the most widely known example:
+    trick the encryption/digital-signature mechanism into encrypting or signing
+    otherwise unintended code, so the recipient implicitly trusts it. An attacker
+    may hijack a root of trust, steal the signing key, and so on.</li>
+    <li><strong>Hijacking the decryption key / verification mechanism.</strong>
+    Trick the decryption or signature-verification mechanism into trusting
+    otherwise unauthorized code — directly, or indirectly by causing it to trust
+    an unauthorized root of trust that signed or encrypted said code. BootHole is
+    the canonical vulnerability that broke Trusted/Secure Computing, especially
+    on cloud servers.</li>
+    <li><strong>Injecting post-decryption/verification.</strong> The simplest and
+    most common of all exploits: since code <em>must</em> be decrypted to be
+    executable, exploit it after it is decrypted and found trustworthy. This is
+    analogous to screen-recording a DRM-protected movie — “the analog loophole.”
+    Examples are numerous: PHP code injection is frequent in WordPress;
+    JavaScript from multiple trusted sources frequently runs in the same context;
+    even validated “trusted” code can simply fetch malicious code from the
+    internet and <code>eval</code> it.</li>
+  </ol>
+
+  <div class="callout">
+    <p>This paper proposes <strong>Encrypted Execution</strong>: a methodology to
+    produce infinite matched pairs of encrypted execution runtimes and encrypted
+    code, without incurring runtime performance penalties, allowing each instance
+    to be made unique.</p>
+  </div>
+
+  <p>To illustrate some use cases:</p>
+  <ol class="steps">
+    <li>Closed-loop systems (banks, airline systems, point-of-sale terminals,
+    ATMs, embassies) could be systemically isolated, providing an intrinsic level
+    of defense even if someone smuggles in a USB thumb drive or uses a
+    non-physically-tangible vector such as Bluetooth, Wi-Fi, or IrDA.</li>
+    <li>Programs could be targeted to a particular instance of an OS such that
+    they could not hop across instances — curbing any executables from jumping,
+    including malware. Very effective for highly secure datacenters, or especially
+    vulnerable field-deployed devices such as weapon systems or military assets.</li>
+    <li>Applied to processor Instruction Set Architectures (ISAs), even the most
+    low-level programs — OS kernels, bootloaders — could be targeted to run on
+    restricted machines.</li>
+    <li>Each browser tab (or iframe) could have an encrypted JavaScript runtime
+    that only executes targeted encrypted apps, executing without decryption.</li>
+  </ol>
+
+  <h2 id="overview">II. Encrypted Execution: an overview</h2>
+  <p>An overview will provide context for the deep dives that follow. It requires
+  stipulating several axioms upon which the method is built; the deep dives
+  demonstrate the veracity of said axioms.</p>
+  <p>Encrypted Execution is built on the idea that <strong>all execution runtimes
+  are languages, and there can be an infinite number of languages to represent
+  the same semantics.</strong> Runtimes have chosen one specific language that is
+  uniform across all instances.</p>
+  <p>By generating an arbitrary new language for an instance of a runtime, and
+  translating intended code into this instance's language, the code is executable
+  on that instance only, and achieves the same semantic outcomes, at the same
+  performance, as the unencrypted code running on the default runtime.</p>
+  <p>An intuitive way to visualize this: imagine a parallel universe wherein the
+  people of Earth spoke Klingon for generations, and the developers of PHP
+  developed it to use the Klingon alphabet, with Klingon-inspired syntax. The
+  Klingon-ish PHP code executing on the Klingon-ish runtime wouldn't know any
+  better. It would still be parsed with the same computational complexity
+  (Big-O) and perform the same computations. However, if a PHP developer from our
+  universe were transported into the Klingon universe, any of their attempts to
+  write PHP programs in this hijacked universe would fail immediately.</p>
+
+  <p>The rest of this paper demonstrates that:</p>
+  <ol class="steps">
+    <li>A language <strong>L</strong> at any layer (microprocessor, OS APIs,
+    calling conventions, bytecode, symbols, interpreter) can be transformed into
+    a never-before-seen language <strong>E</strong> generated dynamically.
+    <code>L → E</code></li>
+    <li>A program <strong>LP</strong> written for language L can be transformed
+    into an encrypted program <strong>EP</strong>. <code>LP → EP</code></li>
+    <li>EP runs on runtime E with the same algorithmic complexity that LP runs on
+    L. <code>EP on E == LP on L</code></li>
+    <li>Simply knowing EP and E, it is computationally difficult to write a new
+    program or modify EP such that it runs on E, since isomorphic graph
+    comparisons are already non-trivial — and we can transform L into E such that
+    L's AST is a subgraph of E's AST, making E not a strict isomorph of L.</li>
+    <li>An Apache/PHP-licensed open-source PHP implementation demonstrates this
+    is feasible to implement and trivial to put into production.</li>
+    <li>It does not introduce any new vulnerabilities: an Encrypted Execution
+    runtime is strictly at least as secure as an unencrypted execution runtime,
+    and only improves on the baseline security posture.</li>
+  </ol>
+
+  <h2 id="paradigm">III. Encrypted Execution: a paradigm shift</h2>
+  <p>The concrete way to think about this is: (a) if we create the same difference
+  that exists between an ARM, an x86, and a RISC-V processor, but across various
+  instantiations of ARM, x86, or RISC-V processors, then (b) a malicious code
+  injector faces the same difficulty as they would coming upon the first RISC-V
+  processor having never seen one, nor example machine code, nor an instruction
+  set manual.</p>
+  <p>Applying this methodology at every layer of the computing stack, we can
+  ensure that a program targeted for one particular computer cannot execute on
+  any other computer of the same type, without any change in user experience.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Diagram: homomorphic encryption computes on encrypted data; Encrypted Execution runs encrypted executables on a matched encrypted runtime.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker></defs>
+      <text x="10" y="28" font-size="15" font-weight="700" fill="#17202b">Homomorphic encryption</text>
+      <rect x="10" y="44" width="150" height="52" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="85" y="67" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="85" y="86" text-anchor="middle" font-size="14" fill="#17202b">data</text>
+      <line x1="168" y1="70" x2="218" y2="70" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="226" y="44" width="170" height="52" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="311" y="67" text-anchor="middle" font-size="14" fill="#17202b">compute, still</text>
+      <text x="311" y="86" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <line x1="404" y1="70" x2="454" y2="70" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="462" y="44" width="170" height="52" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="547" y="67" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="547" y="86" text-anchor="middle" font-size="14" fill="#17202b">result</text>
+      <text x="10" y="146" font-size="15" font-weight="700" fill="#17202b">Encrypted Execution</text>
+      <rect x="10" y="162" width="150" height="52" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="85" y="185" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="85" y="204" text-anchor="middle" font-size="14" fill="#17202b">executable</text>
+      <line x1="168" y1="188" x2="218" y2="188" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="226" y="162" width="170" height="52" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="311" y="185" text-anchor="middle" font-size="14" fill="#17202b">matched encrypted</text>
+      <text x="311" y="204" text-anchor="middle" font-size="14" fill="#17202b">runtime</text>
+      <line x1="404" y1="188" x2="454" y2="188" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="462" y="162" width="170" height="52" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="547" y="185" text-anchor="middle" font-size="14" fill="#17202b">correct execution,</text>
+      <text x="547" y="204" text-anchor="middle" font-size="14" fill="#17202b">no decryption</text>
+    </svg>
+    <figcaption><strong>Encrypted Execution is the code equivalent of homomorphic
+    encryption</strong><sup>2</sup> — its execution analogue. HE acts on encrypted
+    data; EE executes encrypted executables. The analogy names the move, not
+    identical guarantees: §VII states where EE fails.</figcaption>
+  </figure>
+
+  <p>Then we should be able to generate an infinite number of incompatible
+  variations for each of these layers, retaining the difficulty for any code not
+  simultaneously translated to match.</p>
+
+  <h2 id="process">IV. The encryption process</h2>
+  <h3>Everything is a language</h3>
+  <p>The process relies on two premises:</p>
+  <ol class="steps">
+    <li>All executable code is a language — from machine code executed on silicon
+    up to an interpreted language, it is a layering of languages.</li>
+    <li>Encryption is a translation from a readable language into an unreadable
+    one.</li>
+  </ol>
+  <div class="callout">
+    <p>Instead of decrypting the unreadable program, we encrypt the runtime to make
+    it usable in encrypted form. This is the programmatic equivalent of the
+    Navajo Code Talkers.</p>
+  </div>
+  <p>The only reason we require decryption at all, especially for data, is that it
+  is prohibitively expensive for a person to learn to natively understand
+  encrypted data. Computers are not restricted by this cost.</p>
+  <p>While producing a custom Instruction Set Architecture (ISA) for each computer
+  may sound expensive, under narrow scenarios it may be feasible: embassies
+  operating in hostile territories, highly secure military devices, satellite
+  networks, self-driving cars, and so on. For highly secure applications it may
+  even be feasible to reprogram Field-Programmable Gate Arrays (FPGAs) on the fly
+  to interpret new instruction sets.</p>
+  <p>Software is orders of magnitude cheaper. For example:</p>
+  <ol class="steps">
+    <li>Compiling a complete Linux (including all extended package repositories)
+    costs as little as $20 per instance.</li>
+    <li>Compiling a simple interpreter like PHP takes minutes on a
+    low-performance laptop.</li>
+  </ol>
+  <p>A PHP reference implementation demonstrating most of the techniques is
+  provided at <a href="https://github.com/encrypted-execution/php">github.com/encrypted-execution/php</a>.</p>
+
+  <p>Let's start with a simple C-like interpreted language:</p>
+  <pre><code>int main() { a = 10; if (a &gt; 5) { a += 3 } else { a -= 1 } }</code></pre>
+  <p>There are three distinct features that make a language a language, and we can
+  modify all three of them.</p>
+
+  <h3>Vocabulary</h3>
+  <p>This is the most obvious way to generate a new language. If we replace the
+  word for “book” with “goobledygook,” we've changed the language. This isn't
+  terribly difficult to reverse, but it's a start. We can replace keywords such
+  as <code>int</code>, <code>for</code>, <code>if</code>, <code>else</code> with
+  other words and symbols. For example, substituting
+  <code>int → goobledygook</code>, <code>( → [</code>, <code>) → ]</code>,
+  <code>if → fndcv</code>, <code>else → kfef</code>, <code>{ → *</code>,
+  <code>} → /</code>, we get:</p>
+  <pre><code>goobledygook main[] * a = 10; fndcv [a &gt; 5] * a += 3 / kfef * a -= 1 / /</code></pre>
+
+  <h3>Syntax</h3>
+  <p>Syntax is what truly makes a language a language — it determines in what order
+  the words fit, which makes it significantly harder to reverse engineer, as it
+  may not necessarily be a 1:1 substitution. A trivial example is the
+  <code>+=</code> operator in C, which can always be expanded as
+  <code>a = a + 3</code>, or vice versa, or something entirely different with
+  more or fewer symbols. This is where statistical analysis and correlation
+  begins to suffer. For example, <code>&lt;x&gt; += &lt;n&gt;</code> becomes
+  <code>&amp; &lt;n&gt; &lt;x&gt; −</code>, and <code>if (&lt;condition&gt;) {</code>
+  becomes <code>(&lt;condition&gt;) fndcv *</code>:</p>
+  <pre><code>goobledygook main[] * a = 10; [a &gt; 5] fndcv * &amp; 3 a - / kfef * a -= 1 / /</code></pre>
+  <p>This is beginning to look difficult to translate, especially if all you had
+  was the ciphertext.</p>
+
+  <h3>Semantics</h3>
+  <p>Semantics changes the very meaning of what is being communicated. In human
+  language the equivalent would be sarcasm: “He inherited quite a modest sum”
+  indicates a hefty inheritance.</p>
+  <ol class="steps">
+    <li>The obvious easy ones are double negatives (substituting
+    <code>not (not &lt;condition&gt;)</code> for <code>&lt;condition&gt;</code>),
+    semantically equivalent constructs (replacing if-then statements with
+    switch-cases and vice versa), merging or decomposing functions
+    (<code>f(g(x))</code> collapsed into <code>e(x)</code>, splitting
+    <code>h(x)</code> into <code>i(j(x))</code>), and so on.</li>
+    <li>We can split vocabulary and syntax across multiple statements to produce
+    contextual meaning — projecting the language into a higher-dimensional space
+    by adding more keywords. For example, <code>if</code> is interpreted as a
+    conditional only if a certain keyword is present in the condition, which can
+    be contextual.</li>
+    <li>We can learn from esoteric languages like INTERCAL, which introduced the
+    idea of requiring a program to say “PLEASE” a certain amount but not too
+    much. We call these <strong>landmine keywords</strong>. At encryption time the
+    placement and frequency of these words is easily determined over the closure,
+    but an attacker would likely trip up.</li>
+  </ol>
+
+  <p>Let's put this all together in our code example. Replace if/else with a
+  switch-case whose syntax is reordered
+  (<code>(value) { &lt;do stuff&gt; when case_1; … } switch</code>), replace
+  positive conditions with double negatives, rename
+  <code>switch → fjafg</code> and <code>case → hgfh</code>, and require each
+  statement to contain exactly ⌊tokens/2⌋ <code>please</code>s (minimum one, no
+  two consecutive). Applying the semantic transforms to the original C:</p>
+  <pre><code>int main() { a = 10; (not (a &lt;= 5)) { a += 3 break;
+  case true: a -= 1 break; case false: } switch }</code></pre>
+  <p>Applying all the other transforms, including vocabulary and symbols:</p>
+  <pre><code>goobledygook please main please [] please * a = please 10;
+(not please (a please &lt;= please 5)) please * &amp; please 3 a please -;
+please break; hgfh please true: a please -= 1; please break;
+hgfh please false: / please fjafg / please</code></pre>
+  <p>Now we've created a code-injector's nightmare, as well as a semantic
+  analyst's nightmare. This is a manually generated example; through code, the
+  complexity gets significantly higher for very little one-time translation cost.
+  For brevity, many other transformation techniques are omitted from this
+  whitepaper, but they can be seen in the open-source prototype implementation at
+  <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a>.</p>
+
+  <h3>Cardinality</h3>
+  <p>As we all know, the exact same shuffle of a deck of 52 playing cards has
+  never repeated, and will never repeat in the lifetime of the universe. A
+  programming language has hundreds, if not thousands, of symbols. We have listed
+  five out of dozens of transformation methods. It is intuitively obvious that
+  the same language can never be generated twice. In fact, given the highly
+  parallelized transformation implementation, it is more difficult in practice to
+  reproduce a particular scramble, given the same seed.</p>
+
+  <h2 id="closure">V. Ensuring correctness in a closure</h2>
+  <p>A frequent misunderstanding of Encrypted Execution is to assume that any
+  arbitrary program LP from source language L needs to always be correctly and
+  conclusively transformed into the encrypted language E. Language translation is
+  hard, and transforming arbitrary programs from L to E is arbitrarily hard.</p>
+  <p>However, just as the target use cases of Encrypted Execution are limited, so
+  are the source programs that need to be encrypted for any one target instance.
+  Even if the space of source programs is large — including an entire Linux
+  distribution with extended repos — it is still countably finite.</p>
+  <p>The human-language analogy: if we were asked to generate an imaginary new
+  language for a TV show, our made-up language at least and at most only needs to
+  express the dialogue within the script. It does not need to express everything
+  possibly expressible across any human language, nor in any single human
+  language, nor all that has already been expressed in a single human language.
+  This makes the problem far more tractable than it initially seems.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Diagram: each transform step preserves P sub n equals E sub n, from P equals E through P1 equals E1 to Pn equals En.">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker></defs>
+      <rect x="10" y="55" width="140" height="56" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="80" y="80" text-anchor="middle" font-size="16" fill="#17202b">P = E</text>
+      <text x="80" y="100" text-anchor="middle" font-size="12" fill="#5b6b7c">code runs on runtime</text>
+      <line x1="158" y1="83" x2="208" y2="83" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a3)"/>
+      <text x="183" y="70" text-anchor="middle" font-size="12" fill="#5b6b7c">transform 1</text>
+      <rect x="216" y="55" width="140" height="56" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="286" y="80" text-anchor="middle" font-size="16" fill="#17202b">P₁ = E₁</text>
+      <text x="286" y="100" text-anchor="middle" font-size="12" fill="#5b6b7c">both sides together</text>
+      <line x1="364" y1="83" x2="414" y2="83" stroke="#5b6b7c" stroke-width="2" marker-end="url(#a3)"/>
+      <text x="389" y="70" text-anchor="middle" font-size="12" fill="#5b6b7c">… n steps …</text>
+      <rect x="422" y="55" width="140" height="56" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="492" y="80" text-anchor="middle" font-size="16" fill="#17202b">Pₙ = Eₙ</text>
+      <text x="492" y="100" text-anchor="middle" font-size="12" fill="#5b6b7c">same semantics</text>
+      <text x="10" y="34" font-size="15" font-weight="700" fill="#17202b">The closure invariant</text>
+    </svg>
+    <figcaption>Never transform the code without the parser, or the parser without
+    the code. Correctness is maintained step by step, not re-proven at the end.</figcaption>
+  </figure>
+
+  <p>Let's call our execution runtime E and our plaintext code P, and use the
+  equality sign to denote that code P can execute on runtime E. We begin with
+  <code>P = E</code>. Apply one of the N possible transforms — parsing P into its
+  Abstract Syntax Tree (AST) to resolve P's semantics correctly, and applying the
+  same transform to the parser of E so we create no contradictions in parsing.
+  We get <code>P₁ = E₁</code>. Continue applying transformations, at each
+  <em>n</em>th step ensuring that <code>Pₙ = Eₙ</code>: transformed code Pₙ
+  executes on Eₙ and is semantically the same as the original P. Continue until
+  no more opportunities to transform remain, or a sufficiently high <em>n</em> is
+  reached. The same is applicable for ABI transforms — substituting registers in
+  calling conventions, reordering structs, and so on.</p>
+
+  <h2 id="performance">VI. Performance</h2>
+  <p>The Big-O complexity of the parser remains identical to the original language
+  parser. There might be changes to constants if the AST is modified (the semantic
+  transforms above), but fundamentally a recursive-descent parser will remain a
+  recursive-descent parser, as will LL, LR, shift-reduce, and any of the others.</p>
+  <p>Based on the closed source code and the choice of transformations applied, it
+  is easy to control any performance trade-off for the application in question.</p>
+
+  <h2 id="security">VII. Security with the rise of AI/ML</h2>
+  <p>There are three key vectors in which to consider how this methodology holds
+  up, and it is important to realize the context in which the attacker is
+  operating. Before we get to that, let me stipulate without argument that
+  Encrypted Execution — and for that matter any and all encryption — fails if:</p>
+  <ol class="steps">
+    <li>someone steals the encryption key itself;</li>
+    <li>the authorized code itself is compromised or buggy — an Encrypted
+    Execution malware is still malware; EE doesn't make a malicious program
+    non-malicious;</li>
+    <li>given enough compute, time, and examples, any encryption can be broken.</li>
+  </ol>
+  <p>Normalizing an isomorphic graph — in this case the Abstract Syntax Tree — is
+  not-yet-polynomial. This gets more expensive if the graph isn't a strict
+  isomorph but a semantic one. We run up against the Church–Turing thesis: can a
+  program look at another program and determine if it will ever halt, let alone
+  answer whether it will achieve the same outcomes as another arbitrary program?</p>
+  <p>Consider the context of the attacker. In the best case they have access to
+  the encrypted runtime, an example encrypted program they can study, and the
+  semantics of the program already known to them. In this context they must craft
+  an exploit string such that it is accepted by the runtime in the encrypted
+  domain and accomplishes the attacker's purpose. For this, they need to parse at
+  least a subset of the existing program, which can be made arbitrarily
+  computationally expensive, depending on the transformations applied.</p>
+  <p>In practice, most attackers will not have this generous context, getting at
+  best a single-shot chance at code injection that must succeed or fail without
+  much feedback. In addition, any failed attempt at such a code injection would
+  produce a conclusive signal to the defender, due to the attempted invalid input.</p>
+  <div class="callout">
+    <p>This makes our approach to Encrypted Execution at best significantly
+    stronger than running plain code, and at worst introduces no additional
+    vulnerabilities that otherwise did not exist.</p>
+  </div>
+
+  <h2 id="applications">VIII. Immediate applications and the future</h2>
+  <p>Applications of this technology are wide-ranging, listed in order of
+  feasibility as it is proven out more.</p>
+  <ol class="steps">
+    <li><strong>PHP websites, today.</strong> All PHP-based websites can be
+    encrypted for free (as in speech and beer) using the open-source reference
+    implementation at
+    <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a>.
+    This reduces WordPress's common vulnerability of code injection.</li>
+    <li><strong>API encryption.</strong> Applied at various levels — in-kernel
+    APIs, system calls, dynamic-linking calling conventions, inter-library
+    calling conventions — it can target programs to run on authorized machines
+    only. While this may not be easily scalable for consumers, it would
+    significantly strengthen closed systems such as high-security data centers
+    and facilities where electronics and USB thumb drives are banned, ATM
+    machines, point-of-sale terminals for banks and airlines, power grids, and
+    embassies.</li>
+    <li><strong>Encrypted JavaScript.</strong> Web browsers that interpret an
+    encrypted version of JavaScript can be deployed initially in closed systems
+    such as locked-down corporate machines, point-of-sale terminals, hospital
+    systems, and banks. Eventually, browsers may dynamically exchange the AST
+    they parse per isolation zone, such as a browser tab or an iframe.</li>
+    <li><strong>Custom ISAs.</strong> Taking this to the extreme, it is conceivable
+    to produce pairs of <code>&lt;compiler-codegen-backend, ISA&gt;</code> such
+    that the compiler is able to target a custom ISA. The silicon itself would
+    execute programs in the encrypted domain, and only the possessor of the
+    compiler codegen backend would be able to target it. Applications include
+    electronic assets deployed in hostile zones — especially military assets that
+    cannot be adapted by unintended users — and nation-state digital sovereignty:
+    nations may develop x86/ARM-transformed ISAs and insist on compiling critical
+    OS and software code on their soil, to mitigate reliance on foreign technology
+    companies and their governments.</li>
+  </ol>
+
+  <h2 id="prior-art">IX. Patents, copyrights, and prior art</h2>
+  <ol class="steps">
+    <li>The patent (USPTO 10,733,303) covering this method is owned by me and
+    pledged into the public domain. If you want a more explicit guarantee, contact
+    me to get a perpetual, unrestricted, royalty-free license for a nominal
+    attorney fee to execute the contract.</li>
+    <li>Most of the code under the
+    <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a>
+    repositories is licensed under the upstream repo licenses (due to modification
+    clauses). Any code not covered by that is copyrighted by the Polyverse
+    Corporation, so you may not relicense it. All code was released under the
+    Apache 2.0 license wherever otherwise unspecified, or where the default
+    license was not applicable.</li>
+    <li>Writing different code from the ground up is not only straightforward, it
+    will probably improve upon a lot of our early design decisions, easily working
+    around the copyright.</li>
+    <li>Data Structure Randomization is well-studied, and implemented in the Linux
+    kernel since at least 2017 (Kees Cook's randstruct work). Other references:
+    Purdue's ESORICS 2015 work on code randomization
+    (<a href="https://friends.cs.purdue.edu/pubs/ESORICS15.pdf">friends.cs.purdue.edu/pubs/ESORICS15.pdf</a>).</li>
+    <li>“Encrypted Execution” has been of interest for a while, although most of
+    it focuses on number-theory-type encryption (prime factorization, modulo
+    arithmetic on elliptic curves, etc.) — e.g.
+    <a href="https://ieeexplore.ieee.org/document/7011332">IEEE 7011332</a> and
+    <a href="https://eprint.iacr.org/2023/641">IACR ePrint 2023/641</a>. This
+    paper's approach is linguistic: encrypt the language, not the arithmetic.</li>
+  </ol>
+
+  <p class="footnote"><sup>1</sup> OWASP (Open Worldwide Application Security
+  Project) is a nonprofit organization that aims to improve software security; its
+  Top 10 is a standard awareness document for developers and web application
+  security, representing a broad consensus about the most critical security risks
+  to web applications.</p>
+  <p class="footnote"><sup>2</sup> Homomorphic encryption (HE) is a type of
+  cryptography that allows users to perform calculations on encrypted data
+  without first decrypting it, keeping the data confidential while still allowing
+  it to be used for analysis.</p>
+</article>
+
+<footer>
+  <div class="inner">
+    <p>Encrypted Execution · Archis Gore ·
+      <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a></p>
+    <p><a href="./">Home</a> · <a href="whitepaper.pdf" download>Original PDF</a> ·
+      <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a></p>
+  </div>
+</footer>
+</body>
+</html>

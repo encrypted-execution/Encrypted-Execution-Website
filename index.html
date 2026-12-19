@@ -1,50 +1,221 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Encrypted Execution Whitepaper</title>
-    <meta name="description" content="Encrypted Execution: a secure architecture that prevents any and all unauthorized code from executing. Whitepaper, code and demos.">
-    <link rel="stylesheet" href="style.css">
-    <link rel="me" href="https://github.com/encrypted-execution">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encrypted Execution — execute encrypted code, without decrypting it</title>
+<meta name="description" content="Encrypted Execution is the execution analogue of homomorphic encryption: homomorphic encryption acts on encrypted data; Encrypted Execution executes encrypted executables. Whitepaper, preprints, and open-source code.">
+<link rel="stylesheet" href="style.css">
+<link rel="me" href="https://github.com/encrypted-execution">
 </head>
 <body>
-    <header>
-        <h1>Encrypted Execution Whitepaper</h1>
-        <p class="tagline">A secure architecture that prevents any and all unauthorized code from executing. Ever.</p>
-        <p class="header-links"><a href="https://github.com/encrypted-execution">Code &amp; demos on GitHub</a></p>
-    </header>
-    <main>
-        <section>
-            <h2>Whitepaper</h2>
-            <embed src="whitepaper.pdf" type="application/pdf" width="100%" height="600px" />
-            <p><a href="whitepaper.pdf" download>Download the whitepaper</a></p>
-        </section>
-        <section>
-            <h2>Preprints</h2>
-            <p><strong>Live-Patching as Moving-Target Defense: Continuous
-            In-Kernel Code Re-Randomization with Post-Supersession
-            Honey-Trap Tripwires</strong> — Archishmat Gore, December 2026.</p>
-            <p>Linux's livepatch subsystem, re-purposed as a continuous
-            moving-target-defense transport, with kprobe honey-traps on
-            superseded code. Working open-source prototype:
-            <a href="https://github.com/encrypted-execution/evasive-linux">evasive-linux</a>.</p>
-            <p><a href="https://doi.org/10.5281/zenodo.25402889">DOI: 10.5281/zenodo.25402889</a>
-            (CC BY 4.0)</p>
-            <p><strong>Measuring Exploit-Gadget Entropy Under
-            Binary Diversification</strong> — Archishmat Gore, December 2026.</p>
-            <p>A defense-agnostic metric (EQI + Shannon entropy H + graded
-            edit-distance) for how much binary diversification actually
-            disperses exploit gadgets, implemented in the open-source
-            client-side analyzer
-            <a href="https://github.com/archisgore/EnVisen">EnVisen</a>
-            (<a href="https://envisen.archisgore.com">live demo</a>).</p>
-            <p><a href="https://doi.org/10.5281/zenodo.25428398">DOI: 10.5281/zenodo.25428398</a>
-            (CC BY 4.0)</p>
-        </section>
-    </main>
-    <footer>
-        <p>Encrypted Execution &middot; <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a></p>
-    </footer>
+<header class="site-header">
+  <nav class="nav" aria-label="Site">
+    <a class="brand" href="./">Encrypted Execution</a>
+    <a href="#idea">The idea</a>
+    <a href="#how">How it works</a>
+    <a href="#preprints">Preprints</a>
+    <a href="whitepaper.html">Whitepaper</a>
+    <a href="https://github.com/encrypted-execution">GitHub</a>
+  </nav>
+  <div class="hero">
+    <p class="eyebrow">A secure architecture against unauthorized code</p>
+    <h1>Execute encrypted code. Never decrypt it.</h1>
+    <p class="lede"><strong>Encrypted Execution is the execution analogue of
+    homomorphic encryption.</strong> Homomorphic encryption acts on encrypted
+    <em>data</em> without decrypting it. Encrypted Execution executes encrypted
+    <em>executables</em> without decrypting them — by encrypting the runtime to
+    match the code, so the encrypted form <em>is</em> the executable form.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="whitepaper.html">Read the whitepaper</a>
+      <a class="btn btn-ghost" href="#preprints">Preprints</a>
+      <a class="btn btn-ghost" href="https://github.com/encrypted-execution">Code &amp; demos on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="idea">
+  <h2>The idea</h2>
+  <p class="intro">Every classical defense shares one flaw: encrypted or signed
+  code must be decrypted or verified before it can run. That moment — and the
+  machinery around it — is where attacks live.</p>
+  <div class="prose">
+    <p>An attacker can hijack the signing process (the SolarWinds supply-chain
+    attack), hijack the verification mechanism (BootHole, which broke trusted
+    boot), or simply inject code <em>after</em> verification — the analog
+    loophole, as in PHP code injection or a trusted script that fetches and
+    <code>eval</code>s remote code.</p>
+    <p>Encrypted Execution removes the decryption step instead of hardening it.
+    All execution runtimes are languages, and there are infinitely many
+    languages for the same semantics. Generate a fresh, never-before-seen
+    language <strong>E</strong> for one runtime instance, translate the intended
+    program into it, and only that matched pair runs. Code written for any
+    other instance — including injected code and malware that hops between
+    machines — fails immediately, the way English PHP would fail on a runtime
+    built for a Klingon-speaking universe.</p>
+  </div>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Diagram: homomorphic encryption computes on encrypted data; Encrypted Execution runs encrypted executables on a matched encrypted runtime.">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker></defs>
+      <text x="10" y="28" font-size="15" font-weight="700" fill="#17202b">Homomorphic encryption</text>
+      <rect x="10" y="44" width="150" height="52" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="85" y="67" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="85" y="86" text-anchor="middle" font-size="14" fill="#17202b">data</text>
+      <line x1="168" y1="70" x2="218" y2="70" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="226" y="44" width="170" height="52" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="311" y="67" text-anchor="middle" font-size="14" fill="#17202b">compute, still</text>
+      <text x="311" y="86" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <line x1="404" y1="70" x2="454" y2="70" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="462" y="44" width="170" height="52" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="547" y="67" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="547" y="86" text-anchor="middle" font-size="14" fill="#17202b">result</text>
+      <text x="10" y="146" font-size="15" font-weight="700" fill="#17202b">Encrypted Execution</text>
+      <rect x="10" y="162" width="150" height="52" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="85" y="185" text-anchor="middle" font-size="14" fill="#17202b">encrypted</text>
+      <text x="85" y="204" text-anchor="middle" font-size="14" fill="#17202b">executable</text>
+      <line x1="168" y1="188" x2="218" y2="188" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="226" y="162" width="170" height="52" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="311" y="185" text-anchor="middle" font-size="14" fill="#17202b">matched encrypted</text>
+      <text x="311" y="204" text-anchor="middle" font-size="14" fill="#17202b">runtime</text>
+      <line x1="404" y1="188" x2="454" y2="188" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="462" y="162" width="170" height="52" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="547" y="185" text-anchor="middle" font-size="14" fill="#17202b">correct execution,</text>
+      <text x="547" y="204" text-anchor="middle" font-size="14" fill="#17202b">no decryption</text>
+    </svg>
+    <figcaption>Same move, different object: homomorphic encryption never
+    decrypts the data it computes on; Encrypted Execution never decrypts the
+    code it runs. The analogy is the framing, not a claim of identical
+    cryptographic guarantees — see the whitepaper's threat model and limits.</figcaption>
+  </figure>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p class="intro">Transform the language and the program together, in lockstep,
+  over the finite set of programs that instance actually needs to run.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Diagram: language L transforms to E, program LP transforms to EP, and EP on E behaves as LP on L. Foreign code does not run.">
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker></defs>
+      <rect x="10" y="20" width="200" height="56" rx="10" fill="#fff" stroke="#5b6b7c"/>
+      <text x="110" y="45" text-anchor="middle" font-size="15" fill="#17202b">language <tspan font-weight="700">L</tspan> + program <tspan font-weight="700">LP</tspan></text>
+      <text x="110" y="65" text-anchor="middle" font-size="13" fill="#5b6b7c">stock runtime, stock code</text>
+      <line x1="218" y1="48" x2="300" y2="48" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr2)"/>
+      <text x="259" y="36" text-anchor="middle" font-size="13" fill="#5b6b7c">transform both</text>
+      <rect x="308" y="20" width="200" height="56" rx="10" fill="#eaf2fb" stroke="#0b5cad"/>
+      <text x="408" y="45" text-anchor="middle" font-size="15" fill="#17202b">language <tspan font-weight="700">E</tspan> + program <tspan font-weight="700">EP</tspan></text>
+      <text x="408" y="65" text-anchor="middle" font-size="13" fill="#5b6b7c">unique to this instance</text>
+      <line x1="516" y1="48" x2="566" y2="48" stroke="#5b6b7c" stroke-width="2" marker-end="url(#arr2)"/>
+      <rect x="574" y="20" width="136" height="56" rx="10" fill="#fdf6e3" stroke="#c99a2c"/>
+      <text x="642" y="45" text-anchor="middle" font-size="14" fill="#17202b">EP on E</text>
+      <text x="642" y="65" text-anchor="middle" font-size="13" fill="#5b6b7c">= LP on L</text>
+      <rect x="308" y="118" width="200" height="56" rx="10" fill="#fff" stroke="#b3261e" stroke-dasharray="5 4"/>
+      <text x="408" y="143" text-anchor="middle" font-size="14" fill="#17202b">foreign / injected code</text>
+      <text x="408" y="163" text-anchor="middle" font-size="13" fill="#b3261e">does not parse, does not run</text>
+      <line x1="408" y1="84" x2="408" y2="110" stroke="#b3261e" stroke-width="2" marker-end="url(#arr2)"/>
+    </svg>
+    <figcaption>Each transform step preserves the invariant
+    <code>P<sub>n</sub> = E<sub>n</sub></code>: transformed code executes on the
+    transformed runtime with the original semantics, at the same algorithmic
+    complexity.</figcaption>
+  </figure>
+  <div class="grid">
+    <div class="card"><h3>Vocabulary</h3>
+      <p>Rename the words: <code>int → goobledygook</code>,
+      <code>if → fndcv</code>, <code>{ → *</code>. Necessary, not sufficient —
+      a 1:1 substitution is the easiest layer to reverse.</p></div>
+    <div class="card"><h3>Syntax</h3>
+      <p>Change how words combine, non-bijectively:
+      <code>&lt;x&gt; += &lt;n&gt;</code> becomes <code>&amp; &lt;n&gt; &lt;x&gt; −</code>.
+      Statistical and correlational analysis starts to break.</p></div>
+    <div class="card"><h3>Semantics</h3>
+      <p>Rewrite meaning-preservingly: double negation, if/else ↔ switch/case,
+      function merge/split, contextual keywords, and INTERCAL-style
+      “landmine” keywords an injector reliably trips.</p></div>
+  </div>
+  <div class="prose">
+    <p>The same move applies at every layer — interpreter, bytecode, symbols,
+    calling conventions, OS APIs and syscalls, up to a
+    <code>&lt;compiler-codegen-backend, ISA&gt;</code> pair where the silicon
+    itself executes in the encrypted domain. Honest limits apply: a stolen key
+    breaks it, authorized-but-malicious code stays malicious, and enough
+    compute and examples break any encryption. The claim is narrower and
+    stronger for it: at worst no new vulnerabilities, at best a runtime that
+    foreign code cannot address at all.</p>
+  </div>
+</section>
+
+<section id="preprints">
+  <h2>Preprints</h2>
+  <p class="intro">Peer-readable write-ups of the working systems, published
+  open-access on Zenodo (CC BY 4.0).</p>
+  <div class="grid">
+    <article class="card">
+      <span class="badge">Preprint · Dec 2026</span>
+      <h3>Live-Patching as Moving-Target Defense: Continuous In-Kernel Code
+      Re-Randomization with Post-Supersession Honey-Trap Tripwires</h3>
+      <p class="meta">Archishmat Gore</p>
+      <p>Linux's livepatch subsystem, re-purposed as a continuous
+      moving-target-defense transport, with kprobe honey-traps on superseded
+      code. Working open-source prototype:
+      <a href="https://github.com/encrypted-execution/evasive-linux">evasive-linux</a>.</p>
+      <p class="doi"><a href="https://doi.org/10.5281/zenodo.25402889">doi.org/10.5281/zenodo.25402889</a></p>
+    </article>
+    <article class="card">
+      <span class="badge">Preprint · Dec 2026</span>
+      <h3>Measuring Exploit-Gadget Entropy Under Binary Diversification</h3>
+      <p class="meta">Archishmat Gore</p>
+      <p>A defense-agnostic metric (EQI + Shannon entropy H + graded
+      edit-distance) for how much binary diversification actually disperses
+      exploit gadgets, implemented in the open-source client-side analyzer
+      <a href="https://github.com/archisgore/EnVisen">EnVisen</a>
+      (<a href="https://envisen.archisgore.com">live demo</a>).</p>
+      <p class="doi"><a href="https://doi.org/10.5281/zenodo.25428398">doi.org/10.5281/zenodo.25428398</a></p>
+    </article>
+    <article class="card">
+      <span class="badge pending">Preprint pending</span>
+      <h3>Encrypted Linux</h3>
+      <p class="meta">Archishmat Gore</p>
+      <p>A bootable Linux distribution whose kernel, libc, and compiler
+      toolchain are scrambled per-build from a single master seed, so programs
+      built outside the closure cannot execute on the target. The preprint is
+      in preparation; the code is public at
+      <a href="https://github.com/encrypted-execution/encrypted-linux">encrypted-linux</a>.</p>
+    </article>
+  </div>
+</section>
+
+<section id="whitepaper">
+  <h2>Whitepaper</h2>
+  <p class="intro">The original thesis document (July 2025), now also as a
+  readable, printable web edition.</p>
+  <div class="grid">
+    <div class="card"><h3>Read online</h3>
+      <p>Reflowed HTML with diagrams, a table of contents, and a December 2026
+      update note linking the preprints above.</p>
+      <p><a href="whitepaper.html">Encrypted Execution whitepaper →</a></p></div>
+    <div class="card"><h3>Original PDF</h3>
+      <p>The July 27, 2025 PDF, unchanged, for citation and archival use.</p>
+      <p><a href="whitepaper.pdf" download>Download whitepaper.pdf</a></p></div>
+    <div class="card"><h3>Code</h3>
+      <p>Reference implementations and prototypes, including the PHP scrambler
+      and the Linux systems above.</p>
+      <p><a href="https://github.com/encrypted-execution">github.com/encrypted-execution →</a></p></div>
+  </div>
+  <div class="callout">
+    <p><strong>Patent posture.</strong> USPTO 10,733,303, covering this method,
+    is owned by the author and pledged to the public domain.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="inner">
+    <p>Encrypted Execution · Archis Gore ·
+      <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a></p>
+    <p><a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a></p>
+  </div>
+</footer>
 </body>
 </html>
