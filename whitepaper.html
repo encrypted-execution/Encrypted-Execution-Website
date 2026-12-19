@@ -146,7 +146,11 @@
         builds (an ATM, say) the seed need not even be stored: generate it,
         build and image the machine, then forget it — nothing left to steal,
         and every unit unique. The price is that updates are full reimages,
-        which that deployment class already does.</td></tr>
+        which that deployment class already does. Nor need one system share
+        one seed across all its scrambling layers: each layer — and each
+        orthogonal axis within a layer — can be seeded independently, so
+        recovering one layer reveals nothing about the others and no single
+        stored secret regenerates the whole system.</td></tr>
       <tr><th scope="row">Where does the check live?</th>
         <td>At load/verify time. After verification, the code is plain and
         trusted — post-verification injection and <code>eval</code> of fetched
@@ -184,7 +188,17 @@
     <li>Closed-loop systems (banks, airline systems, point-of-sale terminals,
     ATMs, embassies) could be systemically isolated, providing an intrinsic level
     of defense even if someone smuggles in a USB thumb drive or uses a
-    non-physically-tangible vector such as Bluetooth, Wi-Fi, or IrDA.</li>
+    non-physically-tangible vector such as Bluetooth, Wi-Fi, or IrDA. This is
+    also the digital-sovereignty case: nation-states running the same source
+    code as everyone else — or a foreign vendor's closed-source OS — can seed
+    per nation (France, Italy, Norway), per department (defense, tax,
+    justice), or per datacenter, so a backdoor or implant payload built for
+    one sovereign build binds in no other. Scrambling does not remove a
+    backdoor from code inside the closure; it makes its payload
+    non-portable, forcing a per-target build by someone holding that
+    target's seed or artifacts. States can demand per-nation scrambled
+    builds from closed-source vendors as a procurement condition, without
+    needing the vendor's source.</li>
     <li>Programs could be targeted to a particular instance of an OS such that
     they could not hop across instances — curbing any executables from jumping,
     including malware. Very effective for highly secure datacenters, or especially

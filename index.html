@@ -181,7 +181,11 @@
         builds (an ATM, say) the seed need not even be stored: generate it,
         build and image the machine, then forget it — nothing left to steal,
         and every unit unique. The price is that updates are full reimages,
-        which that deployment class already does.</td></tr>
+        which that deployment class already does. Nor need one system share
+        one seed across all its scrambling layers: each layer — and each
+        orthogonal axis within a layer — can be seeded independently, so
+        recovering one layer reveals nothing about the others and no single
+        stored secret regenerates the whole system.</td></tr>
       <tr><th scope="row">Where does the check live?</th>
         <td>At load/verify time. After verification, the code is plain and
         trusted — post-verification injection and <code>eval</code> of fetched
@@ -207,6 +211,18 @@
     encrypt the runtime so only that closure can execute — per machine, with no
     central secret whose loss collapses the whole system at once — and for
     single-shot images, no stored seed at all.</p>
+    <p><strong>Digital sovereignty.</strong> The same per-instance seeding
+    scales to nations. States running the same source code as everyone else —
+    or a foreign vendor's closed-source OS — reasonably worry about backdoors.
+    Per-nation seeds (France's build is not Italy's is not Norway's),
+    per-department seeds (defense, tax, and justice need not share an ABI),
+    and per-datacenter seeds make any payload non-portable across those
+    boundaries. Scrambling does not remove a backdoor from code inside the
+    closure; it denies the backdoor a portable payload — it must be built
+    per target, by someone holding that target's seed or artifacts.
+    Nation-states are uniquely positioned to demand this: per-nation
+    scrambled builds from closed-source OS vendors, as a condition of
+    procurement, without needing the vendor's source.</p>
   </div>
 </section>
 
