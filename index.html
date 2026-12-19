@@ -164,7 +164,11 @@
         <td>The per-machine language itself, down to calling-convention depth.
         There is no single key or central store whose theft unlocks the fleet;
         each instance is seeded separately, so learning one machine's language
-        does not, by itself, address the next.</td></tr>
+        does not, by itself, address the next. For single-shot full-image
+        builds (an ATM, say) the seed need not even be stored: generate it,
+        build and image the machine, then forget it — nothing left to steal,
+        and every unit unique. The price is that updates are full reimages,
+        which that deployment class already does.</td></tr>
       <tr><th scope="row">Where does the check live?</th>
         <td>At load/verify time. After verification, the code is plain and
         trusted — post-verification injection and <code>eval</code> of fetched
@@ -188,7 +192,8 @@
   <div class="prose">
     <p>Used together: sign the closure so you know what you translated, then
     encrypt the runtime so only that closure can execute — per machine, with no
-    central secret whose loss collapses the whole system at once.</p>
+    central secret whose loss collapses the whole system at once — and for
+    single-shot images, no stored seed at all.</p>
   </div>
 </section>
 
