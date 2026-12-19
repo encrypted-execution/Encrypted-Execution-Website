@@ -122,6 +122,46 @@
     internet and <code>eval</code> it.</li>
   </ol>
 
+  <h3>Why not just sign it?</h3>
+  <p>Code signing and Encrypted Execution answer different questions, and compose
+  well; neither replaces the other. Signing attests <em>who</em> produced code at
+  a gate. EE changes <em>what code can bind to a machine at all</em>, in depth.</p>
+  <table>
+    <thead><tr><th></th><th>Code signing</th><th>Encrypted Execution</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What must an attacker defeat?</th>
+        <td>One private key or trusted root — or bypass the verification step
+        itself. It is a binary gate: once past it, stock code runs with full
+        effect, and the breach tends to compromise every machine trusting that
+        root.</td>
+        <td>The per-machine language itself, down to calling-convention depth.
+        There is no single key or central store whose theft unlocks the fleet;
+        each instance is seeded separately, so learning one machine's language
+        does not, by itself, address the next.</td></tr>
+      <tr><th scope="row">Where does the check live?</th>
+        <td>At load/verify time. After verification, the code is plain and
+        trusted — post-verification injection and <code>eval</code> of fetched
+        code run in the same context.</td>
+        <td>In the runtime, continuously. Injected or dynamically fetched code
+        written in the stock language cannot bind to the encrypted runtime: it
+        does not parse, so it does not run.</td></tr>
+      <tr><th scope="row">Recovery</th>
+        <td>Revoke and re-issue trust — hard when the chain of trust itself is
+        what broke, and every trusting machine must learn of it.</td>
+        <td>Reimage with a fresh seed. The old language — and anything crafted
+        for it — stops working on that machine.</td></tr>
+      <tr><th scope="row">What it does not do</th>
+        <td>It does not make authorized-but-buggy or malicious code safe, and
+        says nothing about code introduced after the gate.</td>
+        <td>It does not attest provenance, and authorized-but-malicious code in
+        the closure stays malicious. A stolen seed breaks that instance, as a
+        stolen key breaks signing (§VII).</td></tr>
+    </tbody>
+  </table>
+  <p>Used together: sign the closure so you know what you translated, then encrypt
+  the runtime so only that closure can execute — per machine, with no central
+  secret whose loss collapses the whole system at once.</p>
+
   <div class="callout">
     <p>This paper proposes <strong>Encrypted Execution</strong>: a methodology to
     produce infinite matched pairs of encrypted execution runtimes and encrypted
