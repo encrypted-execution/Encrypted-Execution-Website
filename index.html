@@ -144,6 +144,19 @@
     compute and examples break any encryption. The claim is narrower and
     stronger for it: at worst no new vulnerabilities, at best a runtime that
     foreign code cannot address at all.</p>
+    <p>The interpreted layer has a reference implementation:
+    <a href="https://github.com/encrypted-execution/php">scrambled-php</a>
+    compiles a per-build scrambled PHP dialect into the interpreter —
+    69 keywords, 34 operators, 16 symbols including curly braces, and the
+    close tag — and transforms in-closure source to match, so stock
+    injected PHP and dropped webshells no longer parse.
+    <a href="https://github.com/encrypted-execution/wordpress">Scrambled
+    WordPress</a> runs a full unmodified WordPress 6.7 on it (1,249 PHP
+    files transformed per boot; install, front page, admin, and REST API
+    verified in the repo's test script). The same construction applies in
+    principle to shells (sh, zsh, bash) and bytecode runtimes (JVM,
+    .NET): an internally consistent system should be complicated to
+    exploit through its shell, too.</p>
   </div>
 </section>
 
