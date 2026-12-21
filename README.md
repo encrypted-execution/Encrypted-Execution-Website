@@ -17,7 +17,7 @@ encrypted executables without decrypting them.
 ## Preprints
 
 - *Live-Patching as Moving-Target Defense* (Evasive Linux) —
-  [DOI 10.5281/zenodo.25402889](https://doi.org/10.5281/zenodo.25402889)
+  [DOI 10.5281/zenodo.25402888](https://doi.org/10.5281/zenodo.25402888)
 - *Measuring Exploit-Gadget Entropy Under Binary Diversification* (EnVisen) —
   [DOI 10.5281/zenodo.25428398](https://doi.org/10.5281/zenodo.25428398)
 - Encrypted Linux — preprint in preparation (no DOI yet).
