@@ -14,6 +14,7 @@
     <a class="brand" href="./">Encrypted Execution</a>
     <a href="./#idea">The idea</a>
     <a href="./#how">How it works</a>
+    <a href="./#implementations">Working systems</a>
     <a href="./#preprints">Preprints</a>
     <a href="whitepaper.html">Whitepaper</a>
     <a href="https://github.com/encrypted-execution">GitHub</a>
@@ -25,28 +26,60 @@
   <p class="byline">Archis Gore ·
     <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a> ·
     <a href="https://encrypted-execution.com">encrypted-execution.com</a></p>
-  <p class="byline">Whitepaper, July 27, 2025. Web edition revised December 19, 2026:
-  reflowed for reading and print, with diagrams; the argument and claims are the
-  original's. The original is preserved as
-  <a href="whitepaper.pdf" download>whitepaper.pdf</a>.</p>
+  <p class="byline">Whitepaper, July 27, 2025. Web edition revised December 26, 2026:
+  reflowed for reading and print, with diagrams; the original argument and claims
+  are preserved. The implementation status in the December update note below is
+  current; it does not retroactively broaden the July 2025 thesis. The original
+  is preserved as <a href="whitepaper.pdf" download>whitepaper.pdf</a>.</p>
 
   <div class="note">
-    <p><strong>December 2026 update.</strong> Three preprints now report working
-    systems in this program:
+    <p><strong>December 2026 update—preprints.</strong> Three open-access
+    preprints now report working systems in this program:
     <em>Live-Patching as Moving-Target Defense</em> (Evasive Linux),
     <a href="https://doi.org/10.5281/zenodo.25402888">DOI 10.5281/zenodo.25402888</a>;
-    and <em>Measuring Exploit-Gadget Entropy Under Binary Diversification</em>
+    <em>Measuring Exploit-Gadget Entropy Under Binary Diversification</em>
     (EnVisen), <a href="https://doi.org/10.5281/zenodo.25428398">DOI 10.5281/zenodo.25428398</a>;
     and <em>Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial
     Mechanism</em>,
     <a href="https://doi.org/10.5281/zenodo.25435266">DOI 10.5281/zenodo.25435266</a>.
-    At the interpreted
-    layer, <a href="https://github.com/encrypted-execution/php">scrambled-php</a>
-    demonstrates per-build scrambling of PHP keywords, operators, symbols,
-    and the close tag, and
-    <a href="https://github.com/encrypted-execution/wordpress">Scrambled
-    WordPress</a> runs full WordPress 6.7 under that dialect. Code:
-    <a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a>.</p>
+    This note adds no unpublished DOI or archive record.</p>
+
+    <p><strong>December 26, 2026 implementation status.</strong>
+    <a href="./#implementations">The current capability and evidence section</a>
+    links the exact merged sources, test scripts, workflows, and limitations.
+    At the interpreted layer:</p>
+    <ul>
+      <li><a href="https://github.com/encrypted-execution/php">Encrypted Execution
+      PHP</a> now provides per-container PHP 8.5 dialects (72 keywords, 35
+      operators, 16 symbols, and the close tag), optional secret open tags and
+      per-dialect grammar, read-only transformed serving, root-only dialect
+      material, and build-time-only seed exposure. Its public record includes
+      30/30 full 5,633-case runtime/opcode differential runs and native
+      amd64/arm64 PR validation. Existing-file transformation avoids
+      <code>O_CREAT</code> under <code>fs.protected_regular</code>; the exact
+      <code>bug78406</code> self-rewrite case requires byte-for-byte output and
+      exit-status reconstruction.</li>
+      <li><a href="https://github.com/encrypted-execution/wordpress">Scrambled
+      WordPress</a> runs full WordPress 7.2 with every layer enabled by default,
+      a pinned archive SHA-256, immutable source/base provenance tags, guarded
+      mutable aliases, and least-privilege persisted inline/file configuration
+      for Apache, direct commands, and later exec. Its public three-way
+      differential uses independent stock, scrambling-off, and scrambled modes,
+      exactly six plugins, and 50 routes per mode.</li>
+    </ul>
+    <p>The original Go-pipeline image
+    <code>ghcr.io/encrypted-execution/encrypted-php8.5-apache-debian</code> is
+    retired and explicitly non-protective; its remaining published artifacts do
+    not inherit the current PHP image's guarantees. See the
+    <a href="https://github.com/encrypted-execution/php/tree/48b6ef76932bb8a80f9219ebe95b79631caec5c1#deprecated-images">image-specific security warning</a>.</p>
+    <p><strong>Evidence boundary.</strong> These results cover finite, tested
+    application closures, not universally provable transformation of arbitrary
+    programs. “Encrypted Execution” and the homomorphic analogy denote language
+    and binding transformation—not conventional ciphertext confidentiality or
+    cryptographic authorization. Scrambling does not attest provenance or make
+    authorized malicious code safe. The kernel preprints above retain their
+    published scope; this note asserts no new kernel closure, direct-loader, or
+    execution-test results.</p>
   </div>
 
   <div class="callout">
@@ -135,7 +168,7 @@
   well; neither replaces the other. Signing attests <em>who</em> produced code at
   a gate. EE changes <em>what code can bind to a machine at all</em>, in depth.</p>
   <table>
-    <thead><tr><th></th><th>Code signing</th><th>Encrypted Execution</th></tr></thead>
+    <thead><tr><th scope="col"></th><th scope="col">Code signing</th><th scope="col">Encrypted Execution</th></tr></thead>
     <tbody>
       <tr><th scope="row">What must an attacker defeat?</th>
         <td>One private key or trusted root — or bypass the verification step
