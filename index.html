@@ -14,6 +14,7 @@
     <a class="brand" href="./">Encrypted Execution</a>
     <a href="#idea">The idea</a>
     <a href="#how">How it works</a>
+    <a href="#implementations">Working systems</a>
     <a href="#signing">vs. signing</a>
     <a href="#preprints">Preprints</a>
     <a href="whitepaper.html">Whitepaper</a>
@@ -144,19 +145,157 @@
     compute and examples break any encryption. The claim is narrower and
     stronger for it: at worst no new vulnerabilities, at best a runtime that
     foreign code cannot address at all.</p>
-    <p>The interpreted layer has a reference implementation:
-    <a href="https://github.com/encrypted-execution/php">scrambled-php</a>
-    compiles a per-build scrambled PHP dialect into the interpreter —
-    69 keywords, 34 operators, 16 symbols including curly braces, and the
-    close tag — and transforms in-closure source to match, so stock
-    injected PHP and dropped webshells no longer parse.
-    <a href="https://github.com/encrypted-execution/wordpress">Scrambled
-    WordPress</a> runs a full unmodified WordPress 6.7 on it (1,249 PHP
-    files transformed per boot; install, front page, admin, and REST API
-    verified in the repo's test script). The same construction applies in
-    principle to shells (sh, zsh, bash) and bytecode runtimes (JVM,
-    .NET): an internally consistent system should be complicated to
-    exploit through its shell, too.</p>
+    <p>The interpreted layer now has public PHP 8.5 and WordPress 7.2
+    reference implementations, with per-container dialects, optional secret
+    open tags and grammar scrambling, and reproducible differential tests.
+    <a href="#implementations">Current capabilities, hardening, evidence, and
+    limits are below.</a> The same construction applies in principle to shells
+    (sh, zsh, bash) and bytecode runtimes (JVM, .NET): an internally consistent
+    system should be complicated to exploit through its shell, too.</p>
+  </div>
+</section>
+
+<section id="implementations">
+  <h2>Working systems and public evidence</h2>
+  <p class="intro">The current merged references are concrete, finite closures
+  with linked tests—not a claim that every arbitrary program is already
+  supported. Snapshot: December 26, 2026.</p>
+
+  <article class="card implementation">
+    <span class="badge">PHP 8.5 · merged reference</span>
+    <h3><a href="https://github.com/encrypted-execution/php">Encrypted Execution PHP</a></h3>
+    <p class="meta">Source snapshot:
+    <a href="https://github.com/encrypted-execution/php/commit/48b6ef76932bb8a80f9219ebe95b79631caec5c1"><code>48b6ef7</code></a> ·
+    image <code>ghcr.io/encrypted-execution/php:8.5-apache</code> · amd64 and arm64</p>
+    <p>Each container builds its own dialect on first start, transforms a copy
+    of the application into that dialect, and fails closed rather than falling
+    back to vanilla PHP. The default lexical layer covers <strong>72 keywords,
+    35 operators, 16 symbols (including braces), and the close tag</strong>.
+    Two additional, independently controlled layers are available:</p>
+    <ul>
+      <li><strong>Secret open tags</strong> (<code>SCRAMBLE_OPEN_TAG</code>):
+      per-dialect replacements for <code>&lt;?php</code>, short <code>&lt;?</code>,
+      and <code>&lt;?=</code>. Vanilla entry tags can be trapped with a
+      <code>ParseError</code> or served inertly as HTML; both modes log the
+      attempt. This layer also preserves mixed templates, header comments, and
+      exact line numbers.</li>
+      <li><strong>Grammar scrambling</strong> (<code>SCRAMBLE_GRAMMAR</code>):
+      seed-chosen statement structure for 15 constructs. The AST and opcodes
+      remain vanilla PHP's, while lexical-only code in vanilla statement order
+      is rejected. The space is deliberately documented as small—49,152
+      grammars (15.58 bits)—and <a href="https://github.com/encrypted-execution/php/blob/48b6ef76932bb8a80f9219ebe95b79631caec5c1/engine/docs/grammar-scrambling.md#42-proof-obligation-lalr1-no-new-conflicts">every grammar is checked for LALR(1) conflicts</a>.</li>
+    </ul>
+
+    <h4>Runtime and build hardening</h4>
+    <ul>
+      <li>The original mounted source is untouched. The transformed served tree
+      becomes <code>root:root</code>, directories <code>0755</code>, files
+      <code>0644</code> (or <code>0755</code> when executable), with no
+      group/world-writable or sticky bits, so <code>www-data</code> cannot
+      modify served code.</li>
+      <li>Existing transformed files are rewritten in place with
+      <code>O_RDWR</code>, not <code>O_CREAT</code>, preserving owner and mode
+      during transformation and avoiding <code>fs.protected_regular</code>
+      refusals in world-writable sticky directories. The
+      <a href="https://github.com/encrypted-execution/php/blob/48b6ef76932bb8a80f9219ebe95b79631caec5c1/engine/tests/app-owner-test.sh">ownership and live-kernel control test is public</a>.</li>
+      <li><code>EE_APP_EXCLUDE</code> links writable data directories such as
+      uploads and caches into the served tree without transforming them.
+      <code>EE_SERVED_WRITABLE=true</code> is an explicit, warning-logged opt-out
+      from the read-only served-code hardening—not the recommended way to make
+      data writable.</li>
+      <li><code>SCRAMBLE_SEED</code> reaches the dialect builder only through its
+      environment, never process arguments, and is removed before Apache or the
+      requested command starts. The token map and related dialect material are
+      root-only; <code>php.vanilla</code> is <code>root:root 0700</code>.
+      Scrambled CLI binaries are execute-only for unprivileged users.</li>
+    </ul>
+
+    <h4>Reproducible checks, with their limits</h4>
+    <p>Native amd64 and arm64 PR checks build and exercise the images, including
+    Apache behavior, cross-container rejection, secrecy, read-only serving,
+    excluded paths, open tags, and grammar. The <a href="https://github.com/encrypted-execution/php/pull/30">merged hardening PR checks are green</a>.
+    Separately, <a href="https://github.com/encrypted-execution/php/pull/29#issuecomment-8100191698">30/30 recorded full differential runs passed</a>
+    with both open tags and grammar enabled: each compared <strong>5,633 PHP
+    language-test cases</strong> at runtime and opcode level. Allowed differences
+    are categorized rather than silently ignored. In particular, PHP's
+    self-filtering <code>bug78406</code> case is accepted only after
+    <a href="https://github.com/encrypted-execution/php/blob/48b6ef76932bb8a80f9219ebe95b79631caec5c1/engine/difftest/self-rewrite-gate.sh">a fresh reconstruction reproduces stdout, stderr, and exit status exactly</a>.</p>
+    <p><strong>Secrecy is not absolute.</strong> The web user must be able to
+    read transformed application code. Arbitrary file disclosure combined with
+    known public source can disclose much of that container's dialect. Runtime-generated
+    vanilla PHP, arbitrary file writes outside the supported data paths, and
+    authorized-but-malicious code remain outside the protection guarantee.</p>
+    <div class="callout">
+      <p><strong>Legacy Go image: retired and non-protective.</strong>
+      <code>ghcr.io/encrypted-execution/encrypted-php8.5-apache-debian</code>
+      must not be used as an injection defense. Its incomplete lexical coverage,
+      exposed dictionary, and unverified legacy source download do not provide
+      the current guarantees. Automatic publication has stopped; already-published
+      artifacts remain only for migration. <a href="https://github.com/encrypted-execution/php/tree/48b6ef76932bb8a80f9219ebe95b79631caec5c1#deprecated-images">Read the image-specific warning</a>;
+      do not generalize the current PHP image's guarantees to old names or images.</p>
+    </div>
+  </article>
+
+  <article class="card implementation">
+    <span class="badge">WordPress 7.2 · merged reference</span>
+    <h3><a href="https://github.com/encrypted-execution/wordpress">Scrambled WordPress</a></h3>
+    <p class="meta">Source snapshot:
+    <a href="https://github.com/encrypted-execution/wordpress/commit/191440b572994a7aafa37724873aa8a448e11e4b"><code>191440b</code></a> ·
+    image <code>ghcr.io/encrypted-execution/wordpress:php8.5-apache</code> · amd64 and arm64</p>
+    <p>The full application runs with every layer on by default: the lexical
+    dialect, a fresh dialect per container, secret open tags, and scrambled
+    grammar. The WordPress 7.2.0 archive is verified before extraction against
+    SHA-256 <code class="hash">acacf7a3a824549863e0815ad0f6b2733af8e57483957d44144bf1ba0fa8fc40</code>,
+    independently derived after checking the upstream-published SHA-1;
+    <a href="https://github.com/encrypted-execution/wordpress/tree/191440b572994a7aafa37724873aa8a448e11e4b#tags">the provenance and derivation are documented</a>.
+    Uploads and cache are writable, untransformed exclusions; the rest of the
+    served application inherits the PHP image's read-only permissions.</p>
+    <ul>
+      <li><strong>Artifact lineage:</strong> publication writes immutable tags
+      containing both the full source revision and full base-image SHA-256,
+      including per-architecture forms. Version, PHP, and <code>latest</code>
+      aliases are separately serialized and guarded so an older run cannot move
+      them over newer content. Existing provenance tags are reused only after
+      semantic checks of architecture, execution configuration, labels, and
+      ordered layers. OCI labels independently record source and base.</li>
+      <li><strong>Consistent execution:</strong> Apache, direct non-Apache
+      commands, and later <code>docker exec</code> use the same installation,
+      transformation, and configuration path. Inline
+      <code>WORDPRESS_CONFIG_EXTRA</code> and
+      <code>WORDPRESS_CONFIG_EXTRA_FILE</code> are translated and persisted
+      for later processes beneath a <code>root:www-data 0750</code> directory as
+      <code>root:www-data 0640</code>; file input retains upstream precedence.
+      Startup requires root, while subsequent <code>www-data</code> execution
+      needs no world-readable secret dump.</li>
+    </ul>
+    <p>The public <a href="https://github.com/encrypted-execution/wordpress/blob/191440b572994a7aafa37724873aa8a448e11e4b/tests/test.sh">application suite</a>
+    checks installer, pages, REST, authenticated admin, extensions, plugins,
+    all active dialect layers, injection controls, cross-container rejection,
+    restarts, and filesystem/secrecy invariants. A separate
+    <a href="https://github.com/encrypted-execution/wordpress/blob/191440b572994a7aafa37724873aa8a448e11e4b/tests/entrypoint-cli.sh">entrypoint/security suite</a>
+    covers fresh and existing volumes, direct CLI and exec, inline/file config,
+    exact permissions, and secret-free logs; <a href="https://github.com/encrypted-execution/wordpress/blob/191440b572994a7aafa37724873aa8a448e11e4b/tests/grammar-seeds.sh">40 grammar seeds</a>
+    require exactly 120 positive and 120 grammar-off control checks.</p>
+    <p>The <a href="https://github.com/encrypted-execution/wordpress/blob/191440b572994a7aafa37724873aa8a448e11e4b/.github/workflows/difftest-full.yml">full differential workflow</a>
+    requires a compile corpus of at least 10,000 files and an independent
+    <strong>three-way live control</strong>: stock WordPress, this image with
+    scrambling off, and this image scrambled. Each mode must activate exactly
+    six plugins—Akismet, Contact Form 7, Elementor, Jetpack, WooCommerce, and
+    Yoast SEO—and pass response-body, REST JSON, product/cart, user, plugin,
+    and admin assertions on exactly <strong>50 routes</strong>. Download hashes,
+    image inputs, normalized logs, counts, and differential artifacts are retained;
+    missing required artifacts fail the workflow. The merged
+    <a href="https://github.com/encrypted-execution/wordpress/pull/17">publication-fix PR</a>
+    has green native amd64 and arm64 application checks.</p>
+  </article>
+
+  <div class="callout">
+    <p><strong>Scope of the proof.</strong> These are finite, test-backed
+    reference closures, not a universal proof of correct transformation for all
+    programs. The homomorphic analogy describes execution binding, not
+    cryptographic confidentiality or authorization. Dialect scrambling does not
+    attest who wrote the code, repair vulnerable or malicious authorized code,
+    or replace signatures, sandboxing, patching, and ordinary access controls.</p>
   </div>
 </section>
 
@@ -167,7 +306,7 @@
   gate; EE changes <em>what code can bind to a machine at all</em>, in depth.
   Neither replaces the other.</p>
   <table>
-    <thead><tr><th></th><th>Code signing</th><th>Encrypted Execution</th></tr></thead>
+    <thead><tr><th scope="col"></th><th scope="col">Code signing</th><th scope="col">Encrypted Execution</th></tr></thead>
     <tbody>
       <tr><th scope="row">What must an attacker defeat?</th>
         <td>One private key or trusted root — or bypass the verification step
@@ -265,6 +404,11 @@
       <p class="doi"><a href="https://doi.org/10.5281/zenodo.25435266">doi.org/10.5281/zenodo.25435266</a></p>
     </article>
   </div>
+  <p class="footnote"><strong>Publication status, December 26, 2026.</strong>
+  These cards describe the currently published preprints. Kernel implementation
+  and paper revisions are handled separately; this page retains their published
+  scope and asserts no additional kernel closure, direct-loader, or execution-test
+  guarantees until the corresponding revisions are merged and published.</p>
 </section>
 
 <section id="whitepaper">
@@ -274,7 +418,8 @@
   <div class="grid">
     <div class="card"><h3>Read online</h3>
       <p>Reflowed HTML with diagrams, a table of contents, and a December 2026
-      update note linking the preprints above.</p>
+      update note linking the preprints above and the current implementation
+      capabilities and evidence. The original thesis remains intact.</p>
       <p><a href="whitepaper.html">Encrypted Execution whitepaper →</a></p></div>
     <div class="card"><h3>Original PDF</h3>
       <p>The July 27, 2025 PDF, unchanged, for citation and archival use.</p>

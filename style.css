@@ -53,6 +53,10 @@ figure.diagram svg{width:100%;height:auto;display:block}
 .card h3{margin:.1rem 0 .5rem;font-size:1.12rem;line-height:1.35}
 .card p{margin:.45rem 0;color:#33414f}
 .card .meta{color:var(--muted);font-size:.92rem}
+.implementation{margin:1rem 0}
+.implementation h4{margin:1.25rem 0 .35rem;font-size:1rem}
+.implementation ul{padding-left:1.3rem}
+.hash{font-size:.8em;overflow-wrap:anywhere;word-break:break-all}
 .badge{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.18rem .6rem;margin-bottom:.6rem}
 .badge.pending{color:#7a5b10;background:#f7ecd2}
