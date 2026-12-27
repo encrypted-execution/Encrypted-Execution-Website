@@ -25,6 +25,9 @@ encrypted executables without decrypting them.
   [DOI 10.5281/zenodo.25428398](https://doi.org/10.5281/zenodo.25428398)
 - *Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial Mechanism* —
   [DOI 10.5281/zenodo.25435266](https://doi.org/10.5281/zenodo.25435266)
+- *A Private Dialect of PHP: Full-Surface Lexical and Grammar Scrambling
+  Against Code Injection* —
+  [DOI 10.5281/zenodo.25582268](https://doi.org/10.5281/zenodo.25582268)
 
 ## Scope
 
