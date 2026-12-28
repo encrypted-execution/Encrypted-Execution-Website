@@ -159,7 +159,23 @@
   <h2>Working systems and public evidence</h2>
   <p class="intro">The current merged references are concrete, finite closures
   with linked tests—not a claim that every arbitrary program is already
-  supported. Snapshot: December 26, 2026.</p>
+  supported. PHP/WordPress source snapshots: December 26, 2026; kernel and
+  preprint status updated December 28, 2026.</p>
+  <div class="callout">
+    <p><strong>December 28, 2026 update.</strong>
+    <a href="https://github.com/encrypted-execution/evasive-linux">Evasive
+    Linux</a> now continuously replaces livepatch generations with randomized
+    entry placement (spacer modules plus a 0–64 KiB intra-module prefix):
+    40/40 distinct entry addresses in the archived trace and 64 completed
+    generations in the randomized unbounded run. Scope stays narrow—one
+    function (<code>cmdline_proc_show</code>), function-body bytes are not
+    randomized, the honey-trap covers the immediate predecessor's entry only,
+    and it is not a secrecy claim (seeds and addresses are logged).
+    <a href="https://github.com/encrypted-execution/wordpress/pull/20">Scrambled
+    WordPress's weekly three-way differential</a> is green again on amd64 and
+    arm64 after a test-harness fix; exactly 17 of its 50 routes carry positive
+    assertions per mode.</p>
+  </div>
 
   <article class="card implementation">
     <span class="badge">PHP 8.5 · merged reference</span>
@@ -169,8 +185,9 @@
     image <code>ghcr.io/encrypted-execution/php:8.5-apache</code> · amd64 and arm64</p>
     <p>Each container builds its own dialect on first start, transforms a copy
     of the application into that dialect, and fails closed rather than falling
-    back to vanilla PHP. The default lexical layer covers <strong>72 keywords,
-    35 operators, 16 symbols (including braces), and the close tag</strong>.
+    back to vanilla PHP. The default lexical layer covers <strong>124 lexemes:
+    72 keywords, 35 operators, 16 symbols (including braces), and the close
+    tag</strong>.
     Two additional, independently controlled layers are available:</p>
     <ul>
       <li><strong>Secret open tags</strong> (<code>SCRAMBLE_OPEN_TAG</code>):
@@ -282,7 +299,8 @@
     scrambling off, and this image scrambled. Each mode must activate exactly
     six plugins—Akismet, Contact Form 7, Elementor, Jetpack, WooCommerce, and
     Yoast SEO—and pass response-body, REST JSON, product/cart, user, plugin,
-    and admin assertions on exactly <strong>50 routes</strong>. Download hashes,
+    and admin assertions across exactly <strong>50 routes, 17 of which carry
+    positive assertions</strong>. Download hashes,
     image inputs, normalized logs, counts, and differential artifacts are retained;
     missing required artifacts fail the workflow. The merged
     <a href="https://github.com/encrypted-execution/wordpress/pull/17">publication-fix PR</a>
@@ -374,17 +392,24 @@
       <span class="badge">Preprint · Dec 2026</span>
       <h3>Live-Patching as Moving-Target Defense: Continuous In-Kernel Code
       Re-Randomization with Post-Supersession Honey-Trap Tripwires</h3>
-      <p class="meta">Archishmat Gore</p>
+      <p class="meta">Archishmat Gore, independent researcher ·
+      <a href="https://orcid.org/0009-0002-4098-4377">ORCID 0009-0002-4098-4377</a></p>
       <p>Linux's livepatch subsystem, re-purposed as a continuous
       moving-target-defense transport, with kprobe honey-traps on superseded
-      code. Working open-source prototype:
+      code. Published version: v1.1 (concept DOI below always resolves to the
+      latest published version; a v2.0 manuscript describing the randomized
+      continuous runtime is prepared but not yet published). Current code
+      continuously replaces generations with randomized entry placement for
+      one function; body bytes are not randomized and the trap covers the
+      immediate predecessor's entry only. Working open-source prototype:
       <a href="https://github.com/encrypted-execution/evasive-linux">evasive-linux</a>.</p>
       <p class="doi"><a href="https://doi.org/10.5281/zenodo.25402888">doi.org/10.5281/zenodo.25402888</a></p>
     </article>
     <article class="card">
       <span class="badge">Preprint · Dec 2026</span>
       <h3>Measuring Exploit-Gadget Entropy Under Binary Diversification</h3>
-      <p class="meta">Archishmat Gore</p>
+      <p class="meta">Archishmat Gore, independent researcher ·
+      <a href="https://orcid.org/0009-0002-4098-4377">ORCID 0009-0002-4098-4377</a></p>
       <p>A defense-agnostic metric (EQI + Shannon entropy H + graded
       edit-distance) for how much binary diversification actually disperses
       exploit gadgets, implemented in the open-source client-side analyzer
@@ -396,10 +421,16 @@
       <span class="badge">Preprint · Dec 2026</span>
       <h3>Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial
       Mechanism</h3>
-      <p class="meta">Archishmat Gore</p>
+      <p class="meta">Archishmat Gore, independent researcher ·
+      <a href="https://orcid.org/0009-0002-4098-4377">ORCID 0009-0002-4098-4377</a></p>
       <p>A bootable Linux distribution whose kernel, libc, and compiler
       toolchain are scrambled per-build from a single master seed, so programs
-      built outside the closure fail to bind on the target. Code:
+      built outside the closure fail to bind on the target. Published version:
+      v1 (a corrected v2 draft is prepared but not yet published). Current
+      scope, stated narrowly: six active mechanisms in the v3 image, four in
+      v2; 131 distinct errno values; measured syscall-loop overhead
+      20.2–52.3% under TCG emulation, direction-only until bare-metal
+      benchmarks. Code:
       <a href="https://github.com/encrypted-execution/encrypted-linux">encrypted-linux</a>.</p>
       <p class="doi"><a href="https://doi.org/10.5281/zenodo.25435266">doi.org/10.5281/zenodo.25435266</a></p>
     </article>
@@ -407,19 +438,26 @@
       <span class="badge">Preprint · Dec 2026</span>
       <h3>A Private Dialect of PHP: Full-Surface Lexical and Grammar
       Scrambling Against Code Injection</h3>
-      <p class="meta">Archishmat Gore</p>
-      <p>A per-container private PHP dialect: the full lexical surface and
-      the grammar itself are scrambled, so untransformed injected PHP does
-      not parse. Working open-source implementation:
+      <p class="meta">Archishmat Gore, independent researcher ·
+      <a href="https://orcid.org/0009-0002-4098-4377">ORCID 0009-0002-4098-4377</a></p>
+      <p>A per-container private PHP dialect: the full lexical surface
+      (124 lexemes) and the grammar itself (49,152 grammars, 15.58 bits) are
+      scrambled, so untransformed injected PHP does not parse. Recorded
+      evidence: WordPress transformed 1,684 files with 0 failures; 40/40
+      code-bearing payloads and 213/213 code-bearing webshells rejected.
+      Working open-source implementation:
       <a href="https://github.com/encrypted-execution/php">encrypted-execution/php</a>.</p>
       <p class="doi"><a href="https://doi.org/10.5281/zenodo.25582268">doi.org/10.5281/zenodo.25582268</a></p>
     </article>
   </div>
-  <p class="footnote"><strong>Publication status, December 26, 2026.</strong>
-  These cards describe the currently published preprints. Kernel implementation
-  and paper revisions are handled separately; this page retains their published
-  scope and asserts no additional kernel closure, direct-loader, or execution-test
-  guarantees until the corresponding revisions are merged and published.</p>
+  <p class="footnote"><strong>Publication status, December 28, 2026.</strong>
+  Four preprints are published open-access (CC BY 4.0). Evasive Linux v2.0
+  and Encrypted Linux v2 manuscripts are prepared but not yet published, and
+  are not claimed as published anywhere on this site. Where current code has
+  moved past a published preprint, the card says so and states the narrower
+  current scope. Encrypted Execution is the project, not the author's
+  affiliation; the author is an independent researcher.
+  All preprints: <a href="https://zenodo.org/search?q=%22Gore%2C%20Archishmat%22&amp;l=list&amp;p=1&amp;s=10&amp;sort=bestmatch">Zenodo author search</a>.</p>
 </section>
 
 <section id="whitepaper">
@@ -451,7 +489,10 @@
   <div class="inner">
     <p>Encrypted Execution · Archis Gore ·
       <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a></p>
-    <p><a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a></p>
+    <p><a href="https://github.com/encrypted-execution">github.com/encrypted-execution</a> ·
+      <a href="https://archisgore.com">archisgore.com</a> ·
+      <a href="https://sessionize.com/archis-gore">Sessionize</a> ·
+      <a href="https://orcid.org/0009-0002-4098-4377">ORCID</a></p>
   </div>
 </footer>
 </body>
