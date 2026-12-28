@@ -22,18 +22,23 @@ encrypted executables without decrypting them.
 
 Four preprints, CC BY 4.0, by Archishmat Gore, independent researcher
 ([ORCID 0009-0002-4098-4377](https://orcid.org/0009-0002-4098-4377)).
-Encrypted Execution is the project, not an affiliation. Evasive Linux v2.0
-and Encrypted Linux v2 manuscripts are prepared but not yet published.
+Encrypted Execution is the project, not an affiliation. Latest published
+versions (December 28, 2026) are linked by version DOI; each concept DOI
+always resolves to the latest version.
 
-- *Live-Patching as Moving-Target Defense* (Evasive Linux) —
-  [DOI 10.5281/zenodo.25402888](https://doi.org/10.5281/zenodo.25402888)
-- *Measuring Exploit-Gadget Entropy Under Binary Diversification* (EnVisen) —
-  [DOI 10.5281/zenodo.25428398](https://doi.org/10.5281/zenodo.25428398)
-- *Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial Mechanism* —
-  [DOI 10.5281/zenodo.25435266](https://doi.org/10.5281/zenodo.25435266)
+- *Live-Patching as Moving-Target Defense* (Evasive Linux) v2.0 —
+  [DOI 10.5281/zenodo.25729506](https://doi.org/10.5281/zenodo.25729506)
+  (concept DOI [10.5281/zenodo.25402888](https://doi.org/10.5281/zenodo.25402888))
+- *Measuring Exploit-Gadget Entropy Under Binary Diversification* (EnVisen) v1.1 —
+  [DOI 10.5281/zenodo.25729673](https://doi.org/10.5281/zenodo.25729673)
+  (concept DOI [10.5281/zenodo.25428397](https://doi.org/10.5281/zenodo.25428397))
+- *Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial Mechanism* v2.0 —
+  [DOI 10.5281/zenodo.25729609](https://doi.org/10.5281/zenodo.25729609)
+  (concept DOI [10.5281/zenodo.25435265](https://doi.org/10.5281/zenodo.25435265))
 - *A Private Dialect of PHP: Full-Surface Lexical and Grammar Scrambling
-  Against Code Injection* —
-  [DOI 10.5281/zenodo.25582268](https://doi.org/10.5281/zenodo.25582268)
+  Against Code Injection* v2.0 —
+  [DOI 10.5281/zenodo.25729321](https://doi.org/10.5281/zenodo.25729321)
+  (concept DOI [10.5281/zenodo.25582267](https://doi.org/10.5281/zenodo.25582267))
 
 ## Scope
 
@@ -49,4 +54,5 @@ livepatch generations with randomized entry placement for one function
 (body bytes not randomized, trap on immediate predecessor entry only, not a
 secrecy claim); Encrypted Linux scope is six active mechanisms (v3) / four
 (v2), 131 distinct errno values, 20.2–52.3% TCG syscall-loop overhead,
-direction-only. Unpublished revisions are not claimed as published.
+direction-only. The December 28, 2026 versions above are the latest
+published preprints.
