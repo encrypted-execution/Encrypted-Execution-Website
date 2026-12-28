@@ -23,28 +23,32 @@
 
 <article class="paper">
   <h1>Encrypted Execution</h1>
-  <p class="byline">Archis Gore ·
+  <p class="byline">Archis Gore, independent researcher ·
+    <a href="https://orcid.org/0009-0002-4098-4377">ORCID 0009-0002-4098-4377</a> ·
     <a href="mailto:archis@encrypted-execution.com">archis@encrypted-execution.com</a> ·
     <a href="https://encrypted-execution.com">encrypted-execution.com</a></p>
-  <p class="byline">Whitepaper, July 27, 2025. Web edition revised December 26, 2026:
+  <p class="byline">Whitepaper, July 27, 2025. Web edition revised December 28, 2026:
   reflowed for reading and print, with diagrams; the original argument and claims
   are preserved. The implementation status in the December update note below is
   current; it does not retroactively broaden the July 2025 thesis. The original
   is preserved as <a href="whitepaper.pdf" download>whitepaper.pdf</a>.</p>
 
   <div class="note">
-    <p><strong>December 2026 update—preprints.</strong> Three open-access
+    <p><strong>December 2026 update—preprints.</strong> Four open-access
     preprints now report working systems in this program:
     <em>Live-Patching as Moving-Target Defense</em> (Evasive Linux),
     <a href="https://doi.org/10.5281/zenodo.25402888">DOI 10.5281/zenodo.25402888</a>;
     <em>Measuring Exploit-Gadget Entropy Under Binary Diversification</em>
     (EnVisen), <a href="https://doi.org/10.5281/zenodo.25428398">DOI 10.5281/zenodo.25428398</a>;
-    and <em>Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial
+    <em>Encrypted Linux: Per-Build ABI Scrambling as a Binding-Denial
     Mechanism</em>,
-    <a href="https://doi.org/10.5281/zenodo.25435266">DOI 10.5281/zenodo.25435266</a>.
+    <a href="https://doi.org/10.5281/zenodo.25435266">DOI 10.5281/zenodo.25435266</a>;
+    and <em>A Private Dialect of PHP: Full-Surface Lexical and Grammar
+    Scrambling Against Code Injection</em>,
+    <a href="https://doi.org/10.5281/zenodo.25582268">DOI 10.5281/zenodo.25582268</a>.
     This note adds no unpublished DOI or archive record.</p>
 
-    <p><strong>December 26, 2026 implementation status.</strong>
+    <p><strong>December 28, 2026 implementation status.</strong>
     <a href="./#implementations">The current capability and evidence section</a>
     links the exact merged sources, test scripts, workflows, and limitations.
     At the interpreted layer:</p>
@@ -65,7 +69,22 @@
       mutable aliases, and least-privilege persisted inline/file configuration
       for Apache, direct commands, and later exec. Its public three-way
       differential uses independent stock, scrambling-off, and scrambled modes,
-      exactly six plugins, and 50 routes per mode.</li>
+      exactly six plugins, and 50 routes per mode (17 with positive
+      assertions); it is green again on amd64 and arm64 after a December 28
+      test-harness fix.</li>
+      <li><a href="https://github.com/encrypted-execution/evasive-linux">Evasive
+      Linux</a> continuously replaces livepatch generations with randomized
+      entry placement (spacer modules plus a 0–64 KiB intra-module prefix;
+      40/40 distinct entry addresses in the archived trace, 64 completed
+      generations in the randomized unbounded run). Scope: one function,
+      body bytes not randomized, trap on the immediate predecessor's entry
+      only, not a secrecy claim. Its v2.0 manuscript is prepared but not yet
+      published; the published version is v1.1 under the concept DOI above.
+      <a href="https://github.com/encrypted-execution/encrypted-linux">Encrypted
+      Linux</a> current scope is six active mechanisms (v3 image) / four (v2),
+      131 distinct errno values, and 20.2–52.3% syscall-loop overhead under
+      TCG emulation (direction-only); its corrected v2 draft is likewise
+      unpublished.</li>
     </ul>
     <p>The original Go-pipeline image
     <code>ghcr.io/encrypted-execution/encrypted-php8.5-apache-debian</code> is
@@ -77,9 +96,10 @@
     programs. “Encrypted Execution” and the homomorphic analogy denote language
     and binding transformation—not conventional ciphertext confidentiality or
     cryptographic authorization. Scrambling does not attest provenance or make
-    authorized malicious code safe. The kernel preprints above retain their
-    published scope; this note asserts no new kernel closure, direct-loader, or
-    execution-test results.</p>
+    authorized malicious code safe. Kernel code has moved past the published
+    preprints in the narrow ways stated above; unpublished manuscript
+    revisions are not claimed as published. Encrypted Execution is the
+    project, not the author's affiliation.</p>
   </div>
 
   <div class="callout">
